@@ -108,14 +108,19 @@ def now_iso():
 
 
 def normalise_phone(phone):
-    """Best-effort phone normalisation: keep leading +, strip spaces/dashes."""
+    """Keep the main number and normalise international prefixes."""
     if not phone:
         return ""
     phone = str(phone).strip()
-    phone = re.sub(r"[\s\-()]", "", phone)
-    if phone.startswith("00"):
-        phone = "+" + phone[2:]
-    return phone
+    phone = re.sub(r"(?i)(?:ext(?:ension)?\.?|x)\s*\d+$", "", phone)
+    digits = re.sub(r"[^0-9]", "", phone)
+    if not digits:
+        return ""
+    if phone.startswith("+"):
+        return "+" + digits
+    if digits.startswith("00"):
+        return "+" + digits[2:] if digits[2:] else ""
+    return digits
 
 
 def append_sheet(name, row):
